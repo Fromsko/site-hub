@@ -7,8 +7,7 @@ services:
     container_name: sitehub
     restart: unless-stopped
     ports:
-      # 暂用 9011 端口与现有 display-html (9010) 并行验证；确认切换后再改为 9010:9010
-      - "9011:9010"
+      - "9010:9010"
     environment:
       HOST: "0.0.0.0"
       PORT: "9010"
