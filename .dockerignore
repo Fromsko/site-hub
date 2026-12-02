@@ -33,6 +33,9 @@ Thumbs.db
 *.exe
 *.tar.gz
 *.zip
+!internal/assets/dist/skill.zip
+data/
+.archify/
 html-manager-*
 
 # Test

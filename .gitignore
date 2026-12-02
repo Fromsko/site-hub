@@ -1,0 +1,13 @@
+# Runtime data & local artifacts
+data/
+.archify/
+internal/assets/dist/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.env
+.env.local
+sitehub-server
+sitehub
+tmp/

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* 防 FOUC：在首帧渲染前根据 localStorage / 系统偏好设置主题 */
+(function () {
+  try {
+    var t = localStorage.getItem('display-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (t === 'dark') document.documentElement.classList.add('dark');
+  } catch (e) {}
+})();
+</script>
+<meta name="theme-color" content="#ffffff">
+<title>Display · 索引</title>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+  /* ---------- shadcn / zinc · 直角双主题 ---------- */
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #09090b;
+    --card: #ffffff;
+    --card-hover: #fafafa;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --faint: #a1a1aa;
+    --border: #e4e4e7;
+    --border-hi: #d4d4d8;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --violet: #7c3aed;
+    --violet-soft: #f5f3ff;
+    --topbar: rgba(255,255,255,.86);
+    --ring: rgba(37,99,235,.16);
+    --error: #dc2626;
+  }
+  .dark {
+    color-scheme: dark;
+    --background: #09090b;
+    --foreground: #fafafa;
+    --card: #0e0e11;
+    --card-hover: #141419;
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+    --faint: #63636e;
+    --border: #26262b;
+    --border-hi: #3f3f46;
+    --primary: #fafafa;
+    --primary-foreground: #18181b;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96,165,250,.1);
+    --green: #4ade80;
+    --green-soft: rgba(74,222,128,.1);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167,139,250,.1);
+    --topbar: rgba(9,9,11,.86);
+    --ring: rgba(96,165,250,.2);
+    --error: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    scrollbar-color: var(--border-hi) transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .searchbox input:focus-visible { outline: none; }
+
+  /* 主题切换兜底过渡（不支持 View Transitions 的浏览器） */
+  html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease !important;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--topbar);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto;
+    padding: 14px 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo {
+    width: 32px; height: 32px;
+    background: var(--primary); color: var(--primary-foreground);
+    display: grid; place-items: center;
+    font-size: 16px; flex-shrink: 0; user-select: none;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .brand { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; }
+  .brand small { color: var(--muted-foreground); font-weight: 450; margin-left: 8px; font-size: 12px; }
+
+  .searchbox { margin-left: auto; position: relative; flex: 0 1 340px; }
+  .searchbox svg {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; color: var(--faint); pointer-events: none;
+  }
+  .searchbox input {
+    width: 100%;
+    background: var(--background); border: 1px solid var(--border);
+    color: var(--foreground);
+    font: inherit; font-size: 13.5px;
+    padding: 8px 34px 8px 32px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  .searchbox input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .searchbox input::placeholder { color: var(--faint); }
+  .searchbox kbd {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    font-size: 10.5px; color: var(--muted-foreground);
+    background: var(--muted); border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    padding: 1px 6px; pointer-events: none; font-family: inherit;
+  }
+
+  .btn-icon {
+    flex-shrink: 0; position: relative;
+    width: 32px; height: 32px;
+    background: var(--background); border: 1px solid var(--border);
+    color: var(--muted-foreground); cursor: pointer;
+    display: grid; place-items: center;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease, transform .1s ease;
+  }
+  .btn-icon:hover { color: var(--foreground); border-color: var(--border-hi); background: var(--muted); }
+  .btn-icon:active { transform: scale(.93); }
+  .btn-icon svg { width: 15px; height: 15px; }
+  .btn-pill {
+    flex-shrink: 0; height: 32px; padding: 0 10px;
+    background: var(--background); border: 1px solid var(--border);
+    color: var(--muted-foreground); cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+  }
+  .btn-pill:hover { color: var(--foreground); border-color: var(--border-hi); background: var(--muted); }
+  .btn-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-icon.spin > svg { animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 主题按钮：日月图标叠放过渡 */
+  .tbtn svg {
+    grid-area: 1 / 1;
+    transition: opacity .25s ease, transform .4s cubic-bezier(.4, 0, .2, 1);
+  }
+  html:not(.dark) .tbtn .i-sun { opacity: 0; transform: rotate(90deg) scale(.55); }
+  html.dark .tbtn .i-moon { opacity: 0; transform: rotate(-90deg) scale(.55); }
+
+  /* ---------- 主体（flex:1 让短内容页 footer 沉底） ---------- */
+  main {
+    max-width: 1120px; margin: 0 auto; width: 100%;
+    padding: 26px 32px 64px;
+    flex: 1 0 auto;
+  }
+
+  .crumbs {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    font-size: 13px; color: var(--muted-foreground); margin-bottom: 20px;
+    min-height: 18px;
+  }
+  .crumbs a { color: var(--muted-foreground); text-decoration: none; padding: 3px 7px; transition: color .15s ease, background-color .15s ease; }
+  .crumbs a:hover { color: var(--foreground); background: var(--muted); }
+  .crumbs .cur { color: var(--foreground); font-weight: 600; padding: 3px 7px; }
+  .crumbs .sep { color: var(--faint); font-size: 11px; }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .09em;
+    color: var(--faint); text-transform: uppercase;
+    margin: 22px 0 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    display: flex; align-items: center; gap: 13px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    text-decoration: none; color: var(--foreground);
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+    cursor: pointer;
+  }
+  .card:hover { background: var(--card-hover); border-color: var(--border-hi); transform: translateY(-1px); }
+  .card .ico {
+    width: 34px; height: 34px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border: 1px solid var(--border);
+  }
+  .card .ico svg { width: 16px; height: 16px; }
+  .card.dir .ico { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+  .card.doc .ico { color: var(--green); background: var(--green-soft); border-color: transparent; }
+  .card.md .ico { color: var(--violet); background: var(--violet-soft); border-color: transparent; }
+  .card .body { min-width: 0; flex: 1; }
+  .card .name {
+    font-size: 14px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .card .name .hl { color: var(--accent); }
+  .card .meta {
+    font-size: 11.5px; color: var(--muted-foreground);
+    display: flex; gap: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card .path-badge {
+    font-size: 10.5px; color: var(--muted-foreground);
+    background: var(--muted); border: 1px solid var(--border);
+    padding: 0 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;
+  }
+  .card .arrow { color: var(--faint); flex-shrink: 0; transition: color .15s ease, transform .15s ease; }
+  .card:hover .arrow { color: var(--muted-foreground); transform: translateX(2px); }
+  .card .no {
+    flex-shrink: 0;
+    font: 700 12px/1 "JetBrains Mono", ui-monospace, Menlo, monospace;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    padding: 5px 7px;
+    letter-spacing: .04em;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .card.dir .no { color: var(--muted-foreground); background: var(--muted); }
+
+  .status { padding: 64px 0; text-align: center; color: var(--muted-foreground); }
+  .status.error { color: var(--error); }
+  .status .big { font-size: 34px; margin-bottom: 12px; }
+  .status .hint { font-size: 12.5px; color: var(--faint); margin-top: 8px; }
+  .status a { color: var(--accent); }
+
+  /* footer 通栏，内容与主体列对齐 */
+  footer { border-top: 1px solid var(--border); }
+  footer .footer-inner {
+    max-width: 1120px; margin: 0 auto; width: 100%;
+    padding: 18px 32px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    color: var(--faint); font-size: 12px;
+  }
+  footer .dot { margin: 0 6px; }
+  footer code { color: var(--muted-foreground); }
+  .live { display: inline-flex; align-items: center; gap: 6px; }
+  .live::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--green); box-shadow: 0 0 6px var(--green);
+  }
+
+  @media (max-width: 640px) {
+    .topbar-inner, main, footer .footer-inner { padding-left: 18px; padding-right: 18px; }
+    .searchbox { flex: 1 1 120px; }
+    .searchbox kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">▦</div>
+    <div class="brand">SiteHub<small>内网渲染站 · HTML / Markdown / Skills 发布中心</small></div>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="text" placeholder="搜索（含子目录）…" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+    <a class="btn-pill" href="/docs" title="Skills 下载与平台使用文档" aria-label="打开 Skills 下载与使用文档">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Skills & 文档</span>
+    </a>
+    <a class="btn-icon" href="/00-services.html" title="服务面板（自托管应用导航）" aria-label="打开服务面板">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </a>
+    <button class="btn-icon tbtn" id="theme" title="切换主题" aria-label="切换亮色 / 暗色主题">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+    <button class="btn-icon" id="refresh" title="刷新">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <nav class="crumbs" id="crumbs"></nav>
+  <div id="sections"></div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span><span class="live">SiteHub</span> · Go 统一控制面 · 路径路由 <code>/s/&lt;slug&gt;/</code></span>
+    <span><a href="/docs" style="color:inherit">Skills 下载与文档</a><span class="dot">·</span>.html 直接渲染，.md 经 <code>/00-md.html</code> 渲染<span class="dot">·</span>30s 自动刷新</span>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize = n => n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : n >= 1024 ? (n/1024).toFixed(1)+' KB' : n+' B';
+const relTime = s => {
+  const d = Date.now() - new Date(s).getTime();
+  const m = Math.floor(d/60000);
+  if (m < 1) return '刚刚';
+  if (m < 60) return m + ' 分钟前';
+  const h = Math.floor(m/60);
+  if (h < 24) return h + ' 小时前';
+  const day = Math.floor(h/24);
+  if (day < 30) return day + ' 天前';
+  return new Date(s).toLocaleDateString('zh-CN');
+};
+const absTime = s => new Date(s).toLocaleString('zh-CN', { hour12: false });
+
+/* ---------- 主题切换：记忆 + 跟随系统 + View Transitions ---------- */
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const applyThemeMeta = () => themeMeta && themeMeta.setAttribute('content',
+  document.documentElement.classList.contains('dark') ? '#09090b' : '#ffffff');
+function toggleTheme() {
+  const root = document.documentElement;
+  const toDark = !root.classList.contains('dark');
+  const flip = () => {
+    root.classList.toggle('dark', toDark);
+    try { localStorage.setItem('display-theme', toDark ? 'dark' : 'light'); } catch (e) {}
+    applyThemeMeta();
+  };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.startViewTransition(flip);
+  } else {
+    root.classList.add('theme-anim');
+    flip();
+    setTimeout(() => root.classList.remove('theme-anim'), 280);
+  }
+}
+$('theme').addEventListener('click', toggleTheme);
+applyThemeMeta();
+
+/* ---------- 目录与文件路由 ---------- */
+const sanitizeDir = d => (d || '')
+  .split('/').filter(s => s && s !== '.' && s !== '..').join('/');
+const listUrl = dir => '/_list/' + dir.split('/').map(encodeURIComponent).join('/') + (dir ? '/' : '');
+const fileUrl = (dir, name) => '/' + [...dir.split('/'), name].filter(Boolean).map(encodeURIComponent).join('/');
+
+let dir = sanitizeDir(new URLSearchParams(location.search).get('dir'));
+let query = '';
+
+// 内容文件：.html 直接打开，.md 经 /00-md.html 渲染
+const isMd = n => /\.md$/i.test(n || '');
+const isPage = n => /\.(html?|md)$/i.test(n || '');
+// 站点基础设施页（首页 / Markdown 查看器）：不进内容索引
+const HIDDEN = /^(?:\d*-index|00-md|00-services)\.html?$/i;
+const viewerUrl = (d, name) => '/00-md.html?src=' + encodeURIComponent((d ? d + '/' : '') + name);
+const hrefOf = (d, name) => isMd(name) ? viewerUrl(d, name) : fileUrl(d, name);
+
+const ICON_DIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+const ICON_MD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.6 16.4v-4l1.9 2.3 1.9-2.3v4"/><path d="M14.4 12.4h1.8M15.3 12.4v4"/></svg>';
+const ICON_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+
+
+function renderCrumbs() {
+  const el = $('crumbs');
+  if (!dir) { el.innerHTML = ''; return; }
+  const segs = dir.split('/');
+  let html = '<a href="?dir=">Display</a>';
+  let acc = '';
+  segs.forEach((s, i) => {
+    acc = acc ? acc + '/' + s : s;
+    const last = i === segs.length - 1;
+    html += `<span class="sep">/</span>` +
+      (last ? `<span class="cur">${esc(s)}</span>`
+            : `<a href="?dir=${encodeURIComponent(acc)}">${esc(s)}</a>`);
+  });
+  el.innerHTML = html;
+}
+
+function cardHtml(kind, name, meta, href, extra = '', hlName = '', num = '') {
+  const icon = kind === 'dir' ? ICON_DIR : kind === 'md' ? ICON_MD : ICON_DOC;
+  const blank = kind === 'dir' ? '' : 'target="_blank" rel="noopener"';
+  return `<a class="card ${kind}" href="${href}" ${blank}>
+    <div class="ico">${icon}</div>
+    <div class="body">
+      <div class="name">${hlName || esc(name)}</div>
+      <div class="meta">${meta}${extra}</div>
+    </div>
+    ${num ? `<div class="no">${esc(num)}</div>` : ''}
+    <div class="arrow">${ICON_ARROW}</div>
+  </a>`;
+}
+
+// 从文件名抽编号：02-rtl2gds-spi-report.html → 02
+const noOf = name => {
+  const m = /^(\d{2})-/.exec(name || '');
+  return m ? m[1] : '';
+};
+
+const highlight = (name, q) => {
+  if (!q) return esc(name);
+  const i = name.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(name);
+  return esc(name.slice(0, i)) + '<span class="hl">' + esc(name.slice(i, i + q.length)) + '</span>' + esc(name.slice(i + q.length));
+};
+
+function renderList(entries) {
+  const dirs = entries.filter(e => e.type === 'directory').sort((a, b) => a.name.localeCompare(b.name));
+  const files = entries.filter(e => e.type === 'file' && isPage(e.name) && !HIDDEN.test(e.name))
+    .sort((a, b) => {
+      const na = noOf(a.name), nb = noOf(b.name);
+      if (na && nb) return na.localeCompare(nb);
+      if (na) return -1;
+      if (nb) return 1;
+      return new Date(b.mtime) - new Date(a.mtime);
+    });
+  let html = '';
+  if (dirs.length) html += `<div class="section-label">目录 · ${dirs.length}</div><div class="grid">` +
+    dirs.map(d => cardHtml('dir', d.name, `<span>${relTime(d.mtime)}</span>`, `?dir=${encodeURIComponent(dir ? dir + '/' + d.name : d.name)}`)).join('') + '</div>';
+  const label = query ? `匹配 · ${files.length}` : `页面 · ${files.length}`;
+  html += `<div class="section-label">${label}</div>`;
+  html += files.length
+    ? `<div class="grid">` + files.map(f => {
+        const fdir = f._dir || dir;
+        const extra = f._dir !== undefined && f._dir !== dir
+          ? `<span class="path-badge">${esc(f._dir || '根目录')}/${esc(f.name)}</span>` : '';
+        return cardHtml(isMd(f.name) ? 'md' : 'doc', f.name,
+          `<span>${fmtSize(f.size)}</span><span title="${absTime(f.mtime)}">${relTime(f.mtime)}</span>`,
+          hrefOf(fdir, f.name), extra, highlight(f.name, query), noOf(f.name));
+      }).join('') + '</div>'
+    : `<div class="status"><div class="big">◍</div>${query ? '没有匹配的页面' : '此目录暂无页面'}<div class="hint">${query ? '换个关键词试试' : '把 .html / .md 文件放进 site/ 对应目录即可'}</div></div>`;
+  $('sections').innerHTML = html;
+}
+
+async function fetchList(d) {
+  const res = await fetch(listUrl(d));
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// 递归搜索：当前目录 + 子目录（深度 ≤3）
+async function searchRecursive(d, depth) {
+  const entries = await fetchList(d);
+  const q = query.toLowerCase();
+  const hits = entries.filter(e => e.type === 'file' && isPage(e.name)
+    && e.name.toLowerCase().includes(q)
+    && !HIDDEN.test(e.name))
+    .map(e => ({ ...e, _dir: d }));
+  if (depth >= 3 || hits.length >= 100) return hits;
+  const subdirs = entries.filter(e => e.type === 'directory').slice(0, 30);
+  const nested = await Promise.all(subdirs.map(s => searchRecursive(d ? d + '/' + s.name : s.name, depth + 1).catch(() => [])));
+  return [...hits, ...nested.flat()].sort((a, b) => {
+    const na = noOf(a.name), nb = noOf(b.name);
+    if (na && nb && a._dir === b._dir) return na.localeCompare(nb);
+    return new Date(b.mtime) - new Date(a.mtime);
+  }).slice(0, 100);
+}
+
+let seq = 0;
+async function load() {
+  const my = ++seq;
+  renderCrumbs();
+  try {
+    let files;
+    if (query) {
+      files = await searchRecursive(dir, 0);
+      // 搜索模式：显示所有层级的匹配文件
+      if (my !== seq) return;
+      let html = `<div class="section-label">「${esc(query)}」的搜索结果 · ${files.length}</div>`;
+      html += files.length
+        ? `<div class="grid">` + files.map(f => cardHtml(isMd(f.name) ? 'md' : 'doc', f.name,
+              `<span>${fmtSize(f.size)}</span><span title="${absTime(f.mtime)}">${relTime(f.mtime)}</span>`,
+              hrefOf(f._dir, f.name),
+              `<span class="path-badge">${esc(f._dir || '根目录')}/${esc(f.name)}</span>`,
+              highlight(f.name, query), noOf(f.name))).join('') + '</div>'
+        : `<div class="status"><div class="big">◍</div>没有匹配的页面<div class="hint">换个关键词试试</div></div>`;
+      $('sections').innerHTML = html;
+    } else {
+      const entries = await fetchList(dir);
+      if (my !== seq) return;
+      renderList(entries);
+    }
+  } catch (e) {
+    if (my !== seq) return;
+    $('sections').innerHTML = `<div class="status error"><div class="big">✕</div>加载失败: ${esc(e.message)}<div class="hint">目录可能不存在，<a href="?dir=" style="color:var(--accent)">返回首页</a></div></div>`;
+  }
+}
+
+function navigate(d) {
+  dir = d;
+  history.pushState({ dir }, '', dir ? `?dir=${encodeURIComponent(dir)}` : location.pathname);
+  load();
+}
+
+window.addEventListener('popstate', () => {
+  dir = sanitizeDir(new URLSearchParams(location.search).get('dir'));
+  load();
+});
+
+// 目录卡片点击 → SPA 导航（拦截默认跳转）
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.card.dir');
+  if (!a) return;
+  e.preventDefault();
+  navigate(new URL(a.href, location.origin).searchParams.get('dir') || '');
+});
+
+$('search').addEventListener('input', e => {
+  query = e.target.value.trim();
+  load();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('search')) { e.preventDefault(); $('search').focus(); }
+  if (e.key === 'Escape') { $('search').value = ''; query = ''; load(); $('search').blur(); }
+});
+$('refresh').addEventListener('click', async () => {
+  $('refresh').classList.add('spin');
+  await load();
+  $('refresh').classList.remove('spin');
+});
+setInterval(load, 30000);
+
+load();
+</script>
+</body>
+</html>

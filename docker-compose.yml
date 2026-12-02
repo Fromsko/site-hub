@@ -1,0 +1,22 @@
+services:
+  sitehub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sitehub:v0.1.0
+    container_name: sitehub
+    restart: unless-stopped
+    ports:
+      # 暂用 9011 端口与现有 display-html (9010) 并行验证；确认切换后再改为 9010:9010
+      - "9011:9010"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "9010"
+      GIN_MODE: "release"
+      DATA_DIR: "/app/data"
+      DOCKER_ENABLED: "${DOCKER_ENABLED:-false}"
+      ADMIN_TOKEN: "${ADMIN_TOKEN:-}"
+    volumes:
+      - ./data:/app/data
+      # 如需开启 Docker 控制面（DOCKER_ENABLED=auto 或 true），取消下一行注释：
+      # - /var/run/docker.sock:/var/run/docker.sock

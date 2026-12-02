@@ -1,29 +1,27 @@
-FROM golang:1.21-alpine AS builder
+FROM golang:1.26.4-alpine3.24 AS builder
 WORKDIR /app
 
-# 安装GCC和SQLite开发包，支持CGO
-# 使用更快的镜像源和并行下载
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories && \
-    apk add --no-cache --virtual .build-deps gcc musl-dev sqlite-dev git
-
-# 设置 Go 构建缓存
-ENV GOCACHE=/root/.cache/go-build
-ENV GOMODCACHE=/root/.cache/go-mod
+# 安装 CGO/SQLite 编译依赖与 zip（用于构建内嵌 skill.zip）
+RUN apk add --no-cache gcc musl-dev sqlite-dev bash zip
 
 COPY go.mod go.sum ./
-RUN go mod download -x
+RUN go mod download
 
 COPY . .
 
-# 优化构建：使用并行编译和更好的缓存
-RUN CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o html-manager main.go
+# 生成带版本号的多平台 CLI + Skill 压缩包并内嵌进服务端二进制
+RUN bash scripts/package-skill.sh && \
+    CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o sitehub-server ./cmd/server
 
 FROM alpine:latest
-RUN apk --no-cache add ca-certificates tzdata sqlite
+RUN apk --no-cache add ca-certificates tzdata sqlite curl
 WORKDIR /app
-COPY --from=builder /app/html-manager .
-# 创建数据目录
-RUN mkdir -p /app/data
 
-EXPOSE 8080
-CMD ["./html-manager"]
+COPY --from=builder /app/sitehub-server /app/sitehub-server
+RUN mkdir -p /app/data/sites /app/data/artifacts
+
+EXPOSE 9010
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD curl -sf http://127.0.0.1:9010/healthz || exit 1
+
+CMD ["/app/sitehub-server"]
