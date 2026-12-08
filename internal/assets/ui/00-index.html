@@ -109,7 +109,7 @@
   .brand { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; }
   .brand small { color: var(--muted-foreground); font-weight: 450; margin-left: 8px; font-size: 12px; }
 
-  .searchbox { margin-left: auto; position: relative; flex: 0 1 340px; }
+  .searchbox { margin-left: auto; position: relative; flex: 0 1 340px; min-width: 0; }
   .searchbox svg {
     position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
     width: 15px; height: 15px; color: var(--faint); pointer-events: none;
@@ -269,8 +269,16 @@
 
   @media (max-width: 640px) {
     .topbar-inner, main, footer .footer-inner { padding-left: 18px; padding-right: 18px; }
-    .searchbox { flex: 1 1 120px; }
+    .topbar-inner { flex-wrap: wrap; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+    .brand { flex: 1 1 auto; min-width: 0; }
+    .brand small { display: none; }
+    .searchbox { order: 1; flex: 1 1 100%; margin-left: 0; }
+    .searchbox input { min-height: 44px; font-size: 16px; }
     .searchbox kbd { display: none; }
+    .btn-icon, .btn-pill { width: 44px; height: 44px; min-width: 44px; padding: 0; justify-content: center; }
+    .btn-pill > span { display: none; }
+    .btn-icon svg { width: 18px; height: 18px; }
+    footer .footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
   }
 </style>
 </head>
