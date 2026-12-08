@@ -1,3 +1,5 @@
+name: site-hub
+
 services:
   sitehub:
     build:
